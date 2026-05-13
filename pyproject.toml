@@ -1,0 +1,16 @@
+[project]
+name = "open-tts-test"
+version = "0.1.0"
+description = "Local TTS model comparison — Piper, Bark, Coqui (German)"
+requires-python = ">=3.11,<3.12"
+dependencies = [
+    "piper-tts",
+    "transformers>=4.31.0,<4.57.0",
+    "torch",
+    "torchaudio",
+    "scipy",
+    "soundfile",
+    "numpy",
+    "coqui-tts",
+    "requests",
+]
