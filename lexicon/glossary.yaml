@@ -1,0 +1,68 @@
+# German TTS pronunciation lexicon.
+#
+# Each entry:
+#   <lemma>:
+#     ipa:     IPA string for SSML <phoneme alphabet="ipa" ph="..."> (Piper)
+#     respell: Phonetic respelling for engines without SSML (Coqui, XTTS, etc.)
+#     domain:  Optional tag — loanword / insurance / medical / legal / company / general
+#     notes:   Optional free-text note for SME reviewers
+#
+# Matching is case-insensitive. Longest lemma wins on overlap.
+# IPA quick-reference for German vowels: a/aː e/eː i/iː o/oː u/uː ɛ ɪ ʊ ʏ ʁ ʃ
+# Stress mark: ˈ before the stressed syllable.
+
+Synthese:
+  ipa: zʏnˈteːzə
+  respell: Syntese
+  domain: loanword
+  notes: Greek-origin; "th" pronounced as German /t/, not English θ.
+
+Synthesen:
+  ipa: zʏnˈteːzən
+  respell: Syntesen
+  domain: loanword
+
+synthetisch:
+  ipa: zʏnˈteːtɪʃ
+  respell: Syntetisch
+  domain: loanword
+
+Synthetik:
+  ipa: zʏnˈteːtɪk
+  respell: Syntetik
+  domain: loanword
+
+Therapie:
+  ipa: teʁaˈpiː
+  respell: Terapie
+  domain: loanword
+
+Thema:
+  ipa: ˈteːma
+  respell: Tema
+  domain: loanword
+
+Themen:
+  ipa: ˈteːmən
+  respell: Temen
+  domain: loanword
+
+Theorie:
+  ipa: teoˈʁiː
+  respell: Teorie
+  domain: loanword
+
+Theorien:
+  ipa: teoˈʁiːən
+  respell: Teorien
+  domain: loanword
+
+Mathematik:
+  ipa: mateˈmaːtɪk
+  respell: Matematik
+  domain: loanword
+
+Rhythmus:
+  ipa: ˈʁʏtmʊs
+  respell: Rütmus
+  domain: loanword

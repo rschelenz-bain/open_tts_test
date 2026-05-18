@@ -13,4 +13,18 @@ dependencies = [
     "numpy",
     "coqui-tts",
     "requests",
+    "datasets",
+    "outetts",
+    "huggingface-hub",
+    "sentencepiece",
+    "fish-speech @ git+https://github.com/fishaudio/fish-speech.git",
+    "charsplit @ git+https://github.com/dtuggener/CharSplit.git",
+    "num2words",
+    "pyyaml",
+    "phonemizer",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.0.3",
 ]

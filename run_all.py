@@ -9,6 +9,10 @@ SCRIPTS = [
     ("Piper TTS", "test_piper.py"),
     ("Bark TTS", "test_bark.py"),
     ("Coqui TTS", "test_coqui.py"),
+    ("XTTS-v2", "test_xtts.py"),
+    ("SpeechT5 (DE)", "test_speecht5.py"),
+    ("Fish Speech", "test_fish_speech.py"),
+    ("OuteTTS", "test_outetts.py"),
 ]
 
 

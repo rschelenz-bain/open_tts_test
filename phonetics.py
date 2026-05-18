@@ -1,55 +1,82 @@
 """German pronunciation corrections for TTS engines.
 
-Add entries to CORRECTIONS for words that are mispronounced.
-Each entry needs:
-  - 'ipa'  : IPA string used in Piper SSML <phoneme> tags
-  - 'text' : phonetic respelling used for text-substitution engines (e.g. Coqui)
+Lookup precedence per token:
+  1. full surface form    -> single emit (SSML <phoneme> or respelling)
+  2. compound morphemes   -> per-morpheme emit, joined by:
+                              - <break time="20ms"/> for Piper SSML
+                              - "-" (ASCII hyphen) for non-SSML engines
+  3. neither              -> token passes through unchanged
 
-Common culprits: Greek/Latin loan words where 'th' is mispronounced as English θ
-instead of German /t/, or 'y' is anglicised instead of rendered as /ʏ/.
+Lexicon entries live in lexicon/glossary.yaml. Reload by re-importing.
 """
 
+from __future__ import annotations
+
 import re
+from pathlib import Path
 
-# fmt: off
+import yaml
+
+from preprocess import compound
+
+LEXICON_PATH = Path(__file__).parent / "lexicon" / "glossary.yaml"
+
+
+def _load_lexicon() -> dict[str, dict]:
+    with open(LEXICON_PATH, encoding="utf-8") as f:
+        data = yaml.safe_load(f) or {}
+    # Key by lowercase for case-insensitive lookup; preserve original casing in 'key'.
+    return {k.lower(): {"key": k, **(v or {})} for k, v in data.items()}
+
+
+LEXICON: dict[str, dict] = _load_lexicon()
+
+# Backward-compat: expose the old CORRECTIONS dict shape for any external caller.
 CORRECTIONS: dict[str, dict[str, str]] = {
-    "Synthese":     {"ipa": "zʏnˈteːzə",   "text": "Syntese"},
-    "Synthesen":    {"ipa": "zʏnˈteːzən",  "text": "Syntesen"},
-    "synthetisch":  {"ipa": "zʏnˈteːtɪʃ",  "text": "Syntetisch"},
-    "Synthetik":    {"ipa": "zʏnˈteːtɪk",  "text": "Syntetik"},
-    "Therapie":     {"ipa": "teʁaˈpiː",    "text": "Terapie"},
-    "Thema":        {"ipa": "ˈteːma",      "text": "Tema"},
-    "Themen":       {"ipa": "ˈteːmən",     "text": "Temen"},
-    "Theorie":      {"ipa": "teoˈʁiː",     "text": "Teorie"},
-    "Theorien":     {"ipa": "teoˈʁiːən",   "text": "Teorien"},
-    "Mathematik":   {"ipa": "mateˈmaːtɪk", "text": "Matematik"},
-    "Rhythmus":     {"ipa": "ˈʁʏtmʊs",    "text": "Rütmus"},
+    entry["key"]: {"ipa": entry["ipa"], "text": entry.get("respell", entry["key"])}
+    for entry in LEXICON.values()
 }
-# fmt: on
+
+# Match runs of word characters (Unicode-aware in py3); strips surrounding punctuation.
+_TOKEN_RE = re.compile(r"\w+", flags=re.UNICODE)
 
 
-# Pre-compiled pattern: longest words first so "Theorien" beats "Theorie" at the
-# same position, and "Mathematik" is consumed whole before "Thema" can fire inside it.
-_SORTED_WORDS = sorted(CORRECTIONS, key=len, reverse=True)
-_PATTERN = re.compile(
-    "|".join(re.escape(w) for w in _SORTED_WORDS),
-    flags=re.IGNORECASE,
-)
+def _lookup(token: str) -> dict | None:
+    return LEXICON.get(token.lower())
+
+
+def _emit_piper_token(token: str) -> str:
+    """Full -> <phoneme>. Compound -> mix of <phoneme> and plain, joined by <break>."""
+    if entry := _lookup(token):
+        return f'<phoneme alphabet="ipa" ph="{entry["ipa"]}">{token}</phoneme>'
+    morphs = compound.split(token)
+    if len(morphs) == 1:
+        return token
+    parts: list[str] = []
+    for m in morphs:
+        if entry := _lookup(m):
+            parts.append(f'<phoneme alphabet="ipa" ph="{entry["ipa"]}">{m}</phoneme>')
+        else:
+            parts.append(m)
+    return '<break time="20ms"/>'.join(parts)
+
+
+def _emit_text_token(token: str) -> str:
+    """Full -> respell. Compound -> mix of respellings + raw morphemes, hyphen-joined."""
+    if entry := _lookup(token):
+        return entry.get("respell", token)
+    morphs = compound.split(token)
+    if len(morphs) == 1:
+        return token
+    parts = [(_lookup(m) or {}).get("respell", m) for m in morphs]
+    return "-".join(parts)
 
 
 def for_piper(text: str) -> str:
-    """Return SSML with mispronounced words wrapped in <phoneme> tags (single pass)."""
-    def _replace(m: re.Match) -> str:
-        key = next(k for k in CORRECTIONS if k.lower() == m.group().lower())
-        return f'<phoneme alphabet="ipa" ph="{CORRECTIONS[key]["ipa"]}">{m.group()}</phoneme>'
-
-    return f"<speak>{_PATTERN.sub(_replace, text)}</speak>"
+    """Return SSML with known terms in <phoneme> and compound boundaries marked by <break>."""
+    return f"<speak>{_TOKEN_RE.sub(lambda m: _emit_piper_token(m.group()), text)}</speak>"
 
 
 def for_text(text: str) -> str:
-    """Return text with mispronounced substrings replaced by phonetic respellings (single pass)."""
-    def _replace(m: re.Match) -> str:
-        key = next(k for k in CORRECTIONS if k.lower() == m.group().lower())
-        return CORRECTIONS[key]["text"]
-
-    return _PATTERN.sub(_replace, text)
+    """Return text with respellings applied and compound boundaries marked by hyphens."""
+    return _TOKEN_RE.sub(lambda m: _emit_text_token(m.group()), text)

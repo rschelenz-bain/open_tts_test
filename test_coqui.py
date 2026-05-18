@@ -3,10 +3,10 @@
 import time
 from pathlib import Path
 
-from phonetics import for_text
+from preprocess.pipeline import for_text
+from text import GERMAN_TEXT
 
 OUTPUT_FILE = Path("output/coqui.wav")
-GERMAN_TEXT = "Hallo! Dies ist ein Test der Sprachsynthese. Ich kann auf Deutsch sprechen."
 MODEL_NAME = "tts_models/de/thorsten/vits"
 
 

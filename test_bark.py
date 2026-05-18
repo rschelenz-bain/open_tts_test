@@ -7,8 +7,10 @@ import numpy as np
 import scipy.io.wavfile as wavfile
 import torch
 
+from preprocess.pipeline import for_text
+from text import GERMAN_TEXT
+
 OUTPUT_FILE = Path("output/bark.wav")
-GERMAN_TEXT = "Hallo! Dies ist ein Test der Sprachsynthese. Ich kann auf Deutsch sprechen."
 VOICE_PRESET = "v2/de_speaker_0"
 
 
@@ -30,10 +32,11 @@ def main():
     model = BarkModel.from_pretrained("suno/bark", torch_dtype=torch.float32)
     model = model.to(device)
 
-    inputs = processor(GERMAN_TEXT, voice_preset=VOICE_PRESET)
+    corrected = for_text(GERMAN_TEXT)
+    inputs = processor(corrected, voice_preset=VOICE_PRESET)
     inputs = {k: v.to(device) for k, v in inputs.items()}
 
-    print(f"  Synthesizing: {GERMAN_TEXT!r}")
+    print(f"  Synthesizing: {corrected!r}")
     t0 = time.perf_counter()
     with torch.no_grad():
         audio_array = model.generate(**inputs)

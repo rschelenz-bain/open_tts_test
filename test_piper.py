@@ -6,7 +6,8 @@ from pathlib import Path
 
 import requests
 
-from phonetics import for_text
+from preprocess.pipeline import for_text
+from text import GERMAN_TEXT
 
 MODELS_DIR = Path("models/piper")
 OUTPUT_FILE = Path("output/piper.wav")
@@ -15,7 +16,6 @@ BASE_URL = (
     "https://huggingface.co/rhasspy/piper-voices/resolve/v1.0.0"
     "/de/de_DE/thorsten/high"
 )
-GERMAN_TEXT = "Hallo! Dies ist ein Test der Sprachsynthese. Ich kann auf Deutsch sprechen."
 
 
 def download_if_missing(filename: str) -> Path:

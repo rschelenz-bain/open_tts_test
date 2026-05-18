@@ -11,3 +11,4 @@ wheels/
 
 # Downloaded TTS model weights (large; fetch per project docs)
 models/
+checkpoints/
